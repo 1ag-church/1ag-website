@@ -8,21 +8,42 @@
   status = 302
   force = true
 
+# Retire the legacy PastoralOS API without forwarding requests to the live workspace.
+[[redirects]]
+  from = "/pastoralos/api"
+  to = "/pastoralos-retired.json"
+  status = 404
+  force = true
+
 [[redirects]]
   from = "/pastoralos/api/*"
-  to = "https://mewbiwkdstngmbeispwo.supabase.co/functions/v1/pastoralos-staff/:splat"
-  status = 200
+  to = "/pastoralos-retired.json"
+  status = 404
   force = true
 
 [[redirects]]
   from = "/pastoralos"
-  to = "/pastoralos/"
-  status = 301
+  to = "https://pastoralos-staging.woobnoffer.chatgpt.site"
+  status = 302
+  force = true
 
 [[redirects]]
+  from = "/pastoralos/"
+  to = "https://pastoralos-staging.woobnoffer.chatgpt.site"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/pastoralos/index.html"
+  to = "https://pastoralos-staging.woobnoffer.chatgpt.site"
+  status = 302
+  force = true
+
+# Existing files keep precedence, including the prayer-line greeting used by Twilio.
+[[redirects]]
   from = "/pastoralos/*"
-  to = "/pastoralos/index.html"
-  status = 200
+  to = "https://pastoralos-staging.woobnoffer.chatgpt.site"
+  status = 302
 
 [[redirects]]
   from = "/*"
