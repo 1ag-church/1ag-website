@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import './supabase'; // Initialize Supabase storage
 import { uploadStaffPhoto, supabase } from './supabase';
 import { verifyWebsiteAdmin } from './staffAccess';
-import { initializeDirectionsTracking, trackVisitDirections } from './directionsTracking.mjs';
+import { initializeDirectionsTracking, trackVisitDirections, trackWatchLive } from './directionsTracking.mjs';
 
 
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -841,6 +841,7 @@ function HomePage({ sermons, navigate, settings }) {
     ? [...sermons].sort((a, b) => (b.date || '') < (a.date || '') ? -1 : 1)[0]
     : null;
   const [visible, setVisible] = useState(false);
+  useEffect(() => { initializeDirectionsTracking(); }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setVisible(true), 100);
@@ -929,6 +930,7 @@ function HomePage({ sermons, navigate, settings }) {
             {/* Watch Live */}
             <a
               href={settings.watchLiveUrl}
+              onClick={trackWatchLive}
               target="_blank"
               rel="noreferrer"
               style={{
@@ -1781,6 +1783,7 @@ function PlanVisitPage({ navigate, settings }) {
           </button>
           <a
             href={settings.watchLiveUrl}
+            onClick={trackWatchLive}
             target="_blank"
             rel="noreferrer"
             style={{
