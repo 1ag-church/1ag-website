@@ -1,15 +1,23 @@
-// Reuse the account's manual conversion action for a directions request only.
-// Never send a conversion on a page load or build a remarketing audience.
+// Reuse the account's manual conversion actions for two clicks only:
+// a directions request on the visit page, and a Watch Live click on the home
+// or visit page. Never send a conversion on a page load or build a remarketing audience.
 const GOOGLE_TAG_ID = 'AW-10877264762';
 const DIRECTIONS_CONVERSION = `${GOOGLE_TAG_ID}/2_IeCLi-1rADEPrG18Io`;
+const WATCH_LIVE_CONVERSION = `${GOOGLE_TAG_ID}/l5lLCKm_9sgdEPrG18Io`;
+const PUBLIC_HOSTS = ['1ag.tv', 'www.1ag.tv'];
+// Pages where the tag may load. Hash routes: '' and '#home' are the home page.
+const MEASURED_PAGES = { '': '', '#home': '', '#visit': '#visit' };
 
 export function createDirectionsTracker(win, doc) {
   let initialized = false;
   let reported = false;
+  let watchReported = false;
 
+  const onPublicHost = () => PUBLIC_HOSTS.includes(win.location.hostname);
+  const currentPage = () => win.location.hash || '';
   const canMeasure = () =>
-    ['1ag.tv', 'www.1ag.tv'].includes(win.location.hostname) &&
-    win.location.hash === '#visit';
+    onPublicHost() && Object.prototype.hasOwnProperty.call(MEASURED_PAGES, currentPage());
+  const onVisitPage = () => onPublicHost() && currentPage() === '#visit';
 
   function initialize() {
     if (!canMeasure()) return false;
@@ -21,7 +29,7 @@ export function createDirectionsTracker(win, doc) {
       win.gtag('set', 'restricted_data_processing', true);
       win.gtag('js', new Date());
       // Do not send page URLs containing arbitrary queries or staff routes.
-      const measuredUrl = new URL('https://1ag.tv/#visit');
+      const measuredUrl = new URL(`https://1ag.tv/${MEASURED_PAGES[currentPage()]}`);
       const incoming = new URLSearchParams(win.location.search || '');
       for (const key of ['gclid', 'gbraid', 'wbraid']) {
         const value = incoming.get(key);
@@ -47,7 +55,7 @@ export function createDirectionsTracker(win, doc) {
   }
 
   function track(event) {
-    if (!event?.isTrusted || event.defaultPrevented || reported || !initialize()) return false;
+    if (!event?.isTrusted || event.defaultPrevented || reported || !onVisitPage() || !initialize()) return false;
     try {
       win.gtag('event', 'conversion', {
         send_to: DIRECTIONS_CONVERSION,
@@ -61,9 +69,27 @@ export function createDirectionsTracker(win, doc) {
     }
   }
 
-  return { initialize, track };
+  // Watch Live opens the online service in a new tab, so the click is never
+  // delayed or intercepted; at most one conversion per page lifetime.
+  function trackWatchLive(event) {
+    if (!event?.isTrusted || event.defaultPrevented || watchReported || !initialize()) return false;
+    try {
+      win.gtag('event', 'conversion', {
+        send_to: WATCH_LIVE_CONVERSION,
+        allow_ad_personalization_signals: false,
+        restricted_data_processing: true,
+      });
+      watchReported = true;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return { initialize, track, trackWatchLive };
 }
 
 const tracker = typeof window === 'undefined' ? null : createDirectionsTracker(window, document);
 export const initializeDirectionsTracking = () => tracker?.initialize();
 export const trackVisitDirections = (event) => tracker?.track(event);
+export const trackWatchLive = (event) => tracker?.trackWatchLive(event);
