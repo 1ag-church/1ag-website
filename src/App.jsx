@@ -824,6 +824,36 @@ function UpcomingEvents({ navigate, settings }) {
 // ——————————————————————————————————————————————————————————————————————————
 // HOME PAGE
 // ——————————————————————————————————————————————————————————————————————————
+const MISSION_STATEMENT = "First Assembly of God exists to be a church that seeks God's presence, loves one another as family, wins the lost, makes disciples, and sends them out to serve.";
+const MISSION_VALUES = ["Presence Oriented", "Loving Community", "Winning the Lost", "Discipleship Oriented", "Sending Oriented"];
+
+function MissionSection({ background = "white" }) {
+  return (
+    <section id="mission" style={{ padding: "80px 40px", background }} className="content-pad">
+      <div style={{ maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
+        <p className="section-tag">Our Mission</p>
+        <p style={{
+          fontFamily: "'Outfit', sans-serif", fontWeight: 700,
+          fontSize: "clamp(22px, 3.2vw, 32px)", lineHeight: 1.45,
+          color: DARK, letterSpacing: "-0.5px", marginBottom: 36,
+        }}>
+          {MISSION_STATEMENT}
+        </p>
+        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
+          {MISSION_VALUES.map(v => (
+            <li key={v} style={{
+              fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: 13,
+              letterSpacing: "1px", textTransform: "uppercase",
+              color: BLUE, border: `2px solid ${BLUE}`, borderRadius: 999,
+              padding: "8px 18px",
+            }}>{v}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function HomePage({ sermons, navigate, settings }) {
   const latest = sermons.length > 0
     ? [...sermons].sort((a, b) => (b.date || '') < (a.date || '') ? -1 : 1)[0]
@@ -979,6 +1009,8 @@ function HomePage({ sermons, navigate, settings }) {
           </svg>
         </div>
       </section>
+
+      <MissionSection />
 
       {/* ——— LATEST SERMON ——— */}
       {latest && (
@@ -2302,6 +2334,8 @@ function AboutPage({ staff, navigate, settings }) {
           </p>
         </div>
       </div>
+
+      <MissionSection background="#F5F7FA" />
 
       {/* ——— OUR STORY ——— */}
       <section style={{ padding: "96px 40px", background: "white" }} className="content-pad">
