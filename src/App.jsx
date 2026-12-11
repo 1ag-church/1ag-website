@@ -468,12 +468,12 @@ function Footer({ navigate, settings }) {
                 { key: "facebook", label: "f", url: settings.facebookUrl },
                 { key: "instagram", label: "ig", url: settings.instagramUrl },
                 { key: "youtube", label: "▶", url: settings.youtubeUrl },
-              ].map(({ key, label, url }) => {
-                const Tag = url ? "a" : "div";
+              ].filter(({ url }) => url).map(({ key, label, url }) => {
+                const Tag = "a";
                 return (
                   <Tag
                     key={key}
-                    {...(url ? { href: url, target: "_blank", rel: "noreferrer" } : {})}
+                    href={url} target="_blank" rel="noreferrer"
                     style={{
                       width: 38, height: 38, borderRadius: "50%",
                       background: "rgba(255,255,255,0.08)",
@@ -493,7 +493,7 @@ function Footer({ navigate, settings }) {
             <p style={{ color: BLUE, fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: "2.5px", textTransform: "uppercase", marginBottom: 20 }}>
               Navigate
             </p>
-            {[{ l: "Home", h: "home" }, { l: "About", h: "about" }, { l: "Sermons", h: "sermons" }, { l: "Events", h: "calendar" }, { l: "Plan Your Visit", h: "visit" }].map(i => (
+            {[{ l: "Home", h: "home" }, { l: "About", h: "about" }, { l: "Sermons", h: "sermons" }, { l: "Events", h: "calendar" }, { l: "Plan Your Visit", h: "visit" }, { l: "Lead Well", h: "leadwell" }].map(i => (
               <span key={i.h} className="footer-link" onClick={() => navigate(i.h)}>{i.l}</span>
             ))}
             {/* Giving link */}
@@ -560,8 +560,12 @@ function Footer({ navigate, settings }) {
 // ——————————————————————————————————————————————————————————————————————————
 // GCAL_ID and GCAL_KEY are now managed via Settings admin panel (settings.calendarId / settings.calendarKey)
 
-// Sample events shown while the calendar is not yet connected
-// Dates are computed dynamically so they always appear in the near future
+// Events shown while the live calendar feed is not connected:
+// the regular weekly services, plus dated church events that haven't passed yet.
+const SPECIAL_EVENTS = [
+  { id: "christmas-eve-2026", summary: "Christmas Eve Candlelight Service", start: "2026-12-24T17:30:00", end: "2026-12-24T23:59:00", location: "500 Cross Ave, Jerseyville" },
+  { id: "lead-well-2027", summary: "Lead Well: Men's Bible Fellowship begins", start: "2027-01-13T18:30:00", end: "2027-01-13T23:59:00", location: "500 Cross Ave, Jerseyville, and online", page: "leadwell" },
+];
 const _buildSampleEvents = () => {
   const now = new Date();
   // Find the next Sunday
@@ -569,19 +573,18 @@ const _buildSampleEvents = () => {
   const nextSun = new Date(now);
   nextSun.setDate(now.getDate() + daysUntilSunday);
   const sun2 = new Date(nextSun); sun2.setDate(nextSun.getDate() + 7);
-  // A midweek date between the two Sundays
-  const wed = new Date(nextSun); wed.setDate(nextSun.getDate() + 3);
   const fmt = (d, h, m) => {
     const pad = n => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(h)}:${pad(m)}:00`;
   };
-  return [
+  const weekly = [
     { id: 1, summary: "Sunday Morning Service", start: fmt(nextSun, 10, 0), location: "500 Cross Ave, Jerseyville" },
     { id: 2, summary: "Youth Group", start: fmt(nextSun, 17, 0), location: "500 Cross Ave, Jerseyville" },
-    { id: 3, summary: "Leadership Team Meeting", start: fmt(wed, 18, 0), location: "Church Office" },
     { id: 4, summary: "Sunday Morning Service", start: fmt(sun2, 10, 0), location: "500 Cross Ave, Jerseyville" },
     { id: 5, summary: "Youth Group", start: fmt(sun2, 17, 0), location: "500 Cross Ave, Jerseyville" },
   ];
+  const upcoming = SPECIAL_EVENTS.filter(e => new Date(e.end) > now);
+  return [...upcoming, ...weekly].sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 6);
 };
 const SAMPLE_EVENTS = _buildSampleEvents();
 
@@ -663,23 +666,6 @@ function UpcomingEvents({ navigate, settings }) {
           </button>
         </div>
 
-        {/* Setup notice — only shown when not configured */}
-        {!usingReal && (
-          <div style={{
-            background: `${BLUE}0d`,
-            border: `1px solid ${BLUE}30`,
-            borderLeft: `4px solid ${BLUE}`,
-            borderRadius: 8, padding: "14px 20px",
-            display: "flex", gap: 12, alignItems: "center",
-            marginBottom: 36,
-          }}>
-            <svg width="16" height="16" viewBox="0 0 20 20" fill={BLUE}><circle cx="10" cy="10" r="9" stroke={BLUE} strokeWidth="1.5" fill="none" /><path d="M10 9v5M10 7h.01" stroke={BLUE} strokeWidth="1.8" strokeLinecap="round" /></svg>
-            <p style={{ fontFamily: "'Outfit', sans-serif", color: "#4a6070", fontSize: 13, lineHeight: 1.6 }}>
-              <strong>Sample events shown.</strong> To connect your Google Calendar, go to the Admin panel → ⚙️ Settings and enter your Calendar ID and Google API Key.
-            </p>
-          </div>
-        )}
-
         {/* Events */}
         {loading ? (
           <div style={{ display: "flex", justifyContent: "center", padding: "60px 0" }}>
@@ -751,7 +737,9 @@ function UpcomingEvents({ navigate, settings }) {
                             fontWeight: 800, fontSize: 16,
                             color: DARK, marginBottom: 5, lineHeight: 1.3,
                           }}>
-                            {ev.summary || ev.label}
+                            {ev.page
+                              ? <span style={{ cursor: "pointer", color: BLUE }} onClick={() => navigate(ev.page)}>{ev.summary || ev.label} →</span>
+                              : (ev.summary || ev.label)}
                           </p>
                           <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
                             {!isAllDay && (
@@ -1414,6 +1402,113 @@ function CalendarPage({ navigate, settings }) {
               referrerPolicy="no-referrer-when-downgrade"
               title="1AG Church Location"
             />
+          </div>
+        </div>
+      </div>
+
+      <Footer navigate={navigate} settings={settings} />
+    </div>
+  );
+}
+
+// ——————————————————————————————————————————————————————————————————————————
+// LEAD WELL (MEN'S BIBLE FELLOWSHIP) PAGE
+// ——————————————————————————————————————————————————————————————————————————
+const LEAD_WELL_REGISTER_URL = "https://1ag.churchcenter.com/registrations/events/3901087/reservations/new";
+const LEAD_WELL_WEEKS = [
+  { date: "January 13", topic: "Lead Yourself" },
+  { date: "January 20", topic: "Lead by Serving" },
+  { date: "January 27", topic: "Lead Your Home" },
+  { date: "February 3", topic: "Lead with Courage" },
+  { date: "February 10", topic: "Lead People Well" },
+  { date: "February 17", topic: "Lead for Something Bigger" },
+];
+
+function LeadWellPage({ navigate, settings }) {
+  const h2 = { fontFamily: "'Outfit', sans-serif", fontWeight: 900, fontSize: "clamp(26px, 4vw, 38px)", color: DARK, lineHeight: 1.1, letterSpacing: "-0.5px", marginBottom: 18 };
+  const body = { fontFamily: "'Outfit', sans-serif", color: "#4a5563", fontSize: 17, lineHeight: 1.8, marginBottom: 16 };
+  const card = { background: "white", borderRadius: 12, padding: "32px 32px", boxShadow: "0 4px 24px rgba(0,0,0,0.06)" };
+  const registerBtn = (
+    <a href={LEAD_WELL_REGISTER_URL} target="_blank" rel="noreferrer" className="btn-primary" style={{ textDecoration: "none", display: "inline-block" }}>
+      Register Free →
+    </a>
+  );
+
+  return (
+    <div style={{ paddingTop: 72, minHeight: "100vh", background: "#F5F7FA" }}>
+      <div className="page-header">
+        <p className="section-tag">Men's Bible Fellowship</p>
+        <h1 style={{
+          fontFamily: "'Outfit', sans-serif", fontWeight: 900,
+          fontSize: "clamp(42px, 7vw, 76px)",
+          color: "white", lineHeight: 1.0, letterSpacing: "-2px",
+        }}>
+          Lead Well
+        </h1>
+        <p style={{
+          fontFamily: "'Outfit', sans-serif",
+          color: "rgba(255,255,255,0.55)", fontSize: 18,
+          marginTop: 20, fontWeight: 300,
+        }}>
+          Six weeks in biblical leadership · Wednesdays, January 13 – February 17, 2027
+        </p>
+      </div>
+
+      <div style={{ maxWidth: 900, margin: "0 auto", padding: "56px 40px" }} className="content-pad">
+        <div style={{ ...card, marginBottom: 32 }}>
+          <h2 style={h2}>A Bible study for every man with influence</h2>
+          <p style={body}>
+            Every man leads someone, whether at home, at work, with friends or in the community. Lead Well is a
+            six-week study of what the Bible says about using that influence well: following Jesus first, serving
+            the people around you, and living with purpose. No leadership title is needed.
+          </p>
+          <p style={body}>
+            Men's Bible Fellowship is open to every man in the Jersey County area and beyond. Some have read the
+            Bible for years, some are coming back to faith, and some are just curious. All are welcome, and you
+            don't need to be part of 1AG Church to join.
+          </p>
+          <div style={{ marginTop: 24 }}>{registerBtn}</div>
+        </div>
+
+        <div className="grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginBottom: 32 }}>
+          <div style={card}>
+            <p className="section-tag">When</p>
+            <p style={body}><strong>Wednesdays, January 13 to February 17, 2027</strong></p>
+            <p style={body}>Doors open at 6:00 p.m. Central for food and conversation. The Bible study runs from 6:30 to 8:00 p.m.</p>
+            <p style={body}>Pizza and wings on the first night, January 13. Everything is free, food included.</p>
+          </div>
+          <div style={card}>
+            <p className="section-tag">Where</p>
+            <p style={body}><strong>In person:</strong> {settings.address}</p>
+            <p style={body}><strong>Online:</strong> join the Bible study on Google Meet at 6:30 p.m. Central.</p>
+            <p style={body}>Questions? Call {settings.phone} or email {settings.email}.</p>
+          </div>
+        </div>
+
+        <div style={{ ...card, marginBottom: 32 }}>
+          <h2 style={h2}>What a night looks like</h2>
+          <p style={body}><strong>Time in the Bible.</strong> Clear teaching that connects Scripture to everyday life.</p>
+          <p style={body}><strong>Honest conversation.</strong> Ask questions, share, or just listen until you're comfortable.</p>
+          <p style={body}><strong>A practical next step.</strong> One thing to put into practice during the week.</p>
+          <p style={body}><strong>Time with other men.</strong> Get to know each other and grow in faith together.</p>
+        </div>
+
+        <div style={{ ...card, marginBottom: 32 }}>
+          <h2 style={h2}>The six weeks</h2>
+          {LEAD_WELL_WEEKS.map((w, i) => (
+            <div key={w.date} style={{ display: "flex", gap: 20, padding: "14px 0", borderTop: i ? "1px solid #eef0f3" : "none" }}>
+              <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, color: BLUE, minWidth: 120 }}>{w.date}</span>
+              <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: DARK }}>{w.topic}</span>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ ...card, textAlign: "center" }}>
+          <h2 style={h2}>Save your seat</h2>
+          <p style={body}>Come on your own or bring a friend. Registering helps us plan food and space.</p>
+          <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
+            {registerBtn}
+            <button className="btn-primary" style={{ background: DARK }} onClick={() => navigate("visit")}>Plan Your Visit</button>
           </div>
         </div>
       </div>
@@ -3250,10 +3345,14 @@ function AdminDashboard({ sermons, setSermons, staff, setStaff, settings, setSet
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // ROOT APP
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const VALID_PAGES = ["home", "about", "sermons", "calendar", "visit", "leadwell", "admin"];
+const pageFromHash = () => {
+  const raw = window.location.hash.replace("#", "") || "home";
+  return VALID_PAGES.includes(raw) ? raw : "home";
+};
+
 export default function App() {
-  const [page, setPage] = useState(() =>
-    window.location.hash.replace("#", "") || "home"
-  );
+  const [page, setPage] = useState(pageFromHash);
   const [isAdmin, setIsAdmin] = useState(false);
   const [sermons, setSermons] = useState(DEFAULT_SERMONS);
   const [staff, setStaff] = useState(DEFAULT_STAFF);
@@ -3262,10 +3361,7 @@ export default function App() {
 
   useEffect(() => {
     const handleHash = () => {
-      const valid = ["home", "about", "sermons", "calendar", "visit", "admin"];
-      const raw = window.location.hash.replace("#", "") || "home";
-      const p = valid.includes(raw) ? raw : "home";
-      setPage(p);
+      setPage(pageFromHash());
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.addEventListener("hashchange", handleHash);
@@ -3342,6 +3438,7 @@ export default function App() {
       {page === "sermons" && <SermonsPage sermons={sermons} navigate={navigate} settings={settings} />}
       {page === "calendar" && <CalendarPage navigate={navigate} settings={settings} />}
       {page === "visit" && <PlanVisitPage navigate={navigate} settings={settings} />}
+      {page === "leadwell" && <LeadWellPage navigate={navigate} settings={settings} />}
       {page === "admin" && (
         isAdmin
           ? <AdminDashboard sermons={sermons} setSermons={setSermons} staff={staff} setStaff={setStaff} settings={settings} setSettings={setSettings} onLogout={handleLogout} />
