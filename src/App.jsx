@@ -1010,8 +1010,6 @@ function HomePage({ sermons, navigate, settings }) {
         </div>
       </section>
 
-      <MissionSection />
-
       {/* ——— LATEST SERMON ——— */}
       {latest && (
         <section style={{ padding: "80px 40px", background: "#F5F7FA" }} className="content-pad">
