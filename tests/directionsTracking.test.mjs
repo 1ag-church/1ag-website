@@ -28,6 +28,21 @@ test('opening the visit page installs one tag and records no conversion', () => 
   assert.ok(!JSON.stringify(f.events()).includes('private@example.com'));
 });
 
+test('the paid ads account tag is configured with the same privacy settings', () => {
+  const f = fixture('1ag.tv', '');
+  assert.equal(f.tracker.initialize(), true);
+  assert.equal(f.scripts.length, 1);
+  const configs = f.events().filter(a => a[0] === 'config');
+  assert.deepEqual(configs.map(a => a[1]), ['AW-10877264762', 'AW-18637402709']);
+  for (const [, , config] of configs) {
+    assert.equal(config.allow_ad_personalization_signals, false);
+    assert.equal(config.restricted_data_processing, true);
+    assert.equal(config.send_page_view, false);
+    assert.equal(config.page_location, 'https://1ag.tv/?gclid=example');
+  }
+  assert.equal(f.conversions().length, 0);
+});
+
 test('a real directions click sends the verified conversion label once per page lifetime', () => {
   const f = fixture();
   assert.equal(f.tracker.track({ isTrusted: false }), false);

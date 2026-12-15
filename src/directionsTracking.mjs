@@ -2,6 +2,10 @@
 // a directions request on the visit page, and a Watch Live click on the home
 // or visit page. Never send a conversion on a page load or build a remarketing audience.
 const GOOGLE_TAG_ID = 'AW-10877264762';
+// The church's separate paid Google Ads account (844-075-4697), used for the
+// Christmas display banners. It gets the same base tag settings and no
+// conversions of its own.
+const PAID_ADS_TAG_ID = 'AW-18637402709';
 const DIRECTIONS_CONVERSION = `${GOOGLE_TAG_ID}/2_IeCLi-1rADEPrG18Io`;
 const WATCH_LIVE_CONVERSION = `${GOOGLE_TAG_ID}/l5lLCKm_9sgdEPrG18Io`;
 const PUBLIC_HOSTS = ['1ag.tv', 'www.1ag.tv'];
@@ -35,13 +39,15 @@ export function createDirectionsTracker(win, doc) {
         const value = incoming.get(key);
         if (value) measuredUrl.searchParams.set(key, value);
       }
-      win.gtag('config', GOOGLE_TAG_ID, {
+      const tagSettings = {
         allow_ad_personalization_signals: false,
         restricted_data_processing: true,
         send_page_view: false,
         page_location: measuredUrl.href,
         page_referrer: '',
-      });
+      };
+      win.gtag('config', GOOGLE_TAG_ID, { ...tagSettings });
+      win.gtag('config', PAID_ADS_TAG_ID, { ...tagSettings });
       const script = doc.createElement('script');
       script.async = true;
       script.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}`;
