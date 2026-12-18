@@ -365,7 +365,7 @@ export function LeadWellPage({ navigate, settings, Footer }) {
   usePageTracking();
   const ways = [
     {
-      image: "leadwell-men", tag: "In person", title: "At 1AG in Jerseyville",
+      image: "leadwell-coffee", tag: "In person", title: "At 1AG in Jerseyville",
       points: ["Doors open at 6:00 PM for food and conversation", "Bible study 6:30–8:00 PM", "Pizza and wings on the first night, Jan 13", settings.address],
       cta: "Register to attend in person",
     },
@@ -445,7 +445,7 @@ export function LeadWellPage({ navigate, settings, Footer }) {
         ]} />
       </Section>
 
-      <CtaBand image="leadwell-men" title="Save your seat"
+      <CtaBand image="leadwell-lamp" title="Save your seat"
         body={`Registering helps us plan food and space. Questions? Call ${settings.phone} or email ${settings.email}.`}>
         <a href={LEAD_WELL_REGISTER_URL} target="_blank" rel="noreferrer" onClick={trackLeadWellRegister} style={whiteBtn}>Register free</a>
         <a href={directionsHref(settings.address)} target="_blank" rel="noreferrer" onClick={trackVisitDirections} style={whiteGhost}>Get directions</a>
