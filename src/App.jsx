@@ -3,6 +3,7 @@ import './supabase'; // Initialize Supabase storage
 import { uploadStaffPhoto, supabase } from './supabase';
 import { verifyWebsiteAdmin } from './staffAccess';
 import { initializeDirectionsTracking, trackVisitDirections, trackWatchLive } from './directionsTracking.mjs';
+import { EventsPage, ChristmasEvePage, LeadWellPage, WatchLivePage, KidsPage, YouthPage, OutreachPage, ServePage, VisitActionBar } from './ministryPages.jsx';
 
 
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -258,6 +259,7 @@ const globalStyles = `
     .hero-h1 { font-size: 56px !important; }
     .grid-2 { grid-template-columns: 1fr !important; }
     .grid-3 { grid-template-columns: 1fr !important; }
+    .grid-4 { grid-template-columns: 1fr 1fr !important; }
     .page-header { padding: 80px 24px 60px !important; }
     .content-pad { padding: 48px 24px !important; }
     .stat-grid { grid-template-columns: 1fr 1fr !important; }
@@ -316,6 +318,7 @@ function Navbar({ page, navigate, isAdminLoggedIn, settings }) {
     { label: "About", href: "about" },
     { label: "Sermons", href: "sermons" },
     { label: "Events", href: "calendar" },
+    { label: "Watch Live", href: "watch" },
     { label: "Plan Your Visit", href: "visit" },
   ];
 
@@ -338,7 +341,7 @@ function Navbar({ page, navigate, isAdminLoggedIn, settings }) {
           </div>
 
           {/* Desktop */}
-          <div className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: 32 }}>
+          <div className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: 26 }}>
             {links.map(l => (
               <span
                 key={l.href}
@@ -449,7 +452,7 @@ function Footer({ navigate, settings }) {
   return (
     <footer style={{ background: DARK, paddingTop: 72, paddingBottom: 36 }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 40px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 48, marginBottom: 56 }}
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr", gap: 40, marginBottom: 56 }}
           className="grid-2">
           <div>
             <div style={{ lineHeight: 0 }}>
@@ -493,7 +496,7 @@ function Footer({ navigate, settings }) {
             <p style={{ color: BLUE, fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: "2.5px", textTransform: "uppercase", marginBottom: 20 }}>
               Navigate
             </p>
-            {[{ l: "Home", h: "home" }, { l: "About", h: "about" }, { l: "Sermons", h: "sermons" }, { l: "Events", h: "calendar" }, { l: "Plan Your Visit", h: "visit" }, { l: "Lead Well", h: "leadwell" }].map(i => (
+            {[{ l: "Home", h: "home" }, { l: "About", h: "about" }, { l: "Sermons", h: "sermons" }, { l: "Events", h: "calendar" }, { l: "Watch Live", h: "watch" }, { l: "Plan Your Visit", h: "visit" }].map(i => (
               <span key={i.h} className="footer-link" onClick={() => navigate(i.h)}>{i.l}</span>
             ))}
             {/* Giving link */}
@@ -518,6 +521,14 @@ function Footer({ navigate, settings }) {
               </svg>
               Give Online
             </a>
+          </div>
+          <div>
+            <p style={{ color: BLUE, fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: "2.5px", textTransform: "uppercase", marginBottom: 20 }}>
+              Get Connected
+            </p>
+            {[{ l: "NEXT Kids", h: "kids" }, { l: "Youth", h: "youth" }, { l: "Lead Well", h: "leadwell" }, { l: "Serve", h: "serve" }, { l: "Outreach", h: "outreach" }].map(i => (
+              <span key={i.h} className="footer-link" onClick={() => navigate(i.h)}>{i.l}</span>
+            ))}
           </div>
           <div>
             <p style={{ color: BLUE, fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: "2.5px", textTransform: "uppercase", marginBottom: 20 }}>
@@ -563,7 +574,7 @@ function Footer({ navigate, settings }) {
 // Events shown while the live calendar feed is not connected:
 // the regular weekly services, plus dated church events that haven't passed yet.
 const SPECIAL_EVENTS = [
-  { id: "christmas-eve-2026", summary: "Christmas Eve Candlelight Service", start: "2026-12-24T17:30:00", end: "2026-12-24T23:59:00", location: "500 Cross Ave, Jerseyville" },
+  { id: "christmas-eve-2026", summary: "Christmas Eve Candlelight Service", start: "2026-12-24T17:30:00", end: "2026-12-24T23:59:00", location: "500 Cross Ave, Jerseyville", page: "christmas-eve" },
   { id: "lead-well-2027", summary: "Lead Well: Men's Bible Fellowship begins", start: "2027-01-13T18:30:00", end: "2027-01-13T23:59:00", location: "500 Cross Ave, Jerseyville, and online", page: "leadwell" },
 ];
 const _buildSampleEvents = () => {
@@ -662,7 +673,7 @@ function UpcomingEvents({ navigate, settings }) {
             style={{ fontSize: 12, flexShrink: 0 }}
             onClick={() => navigate("calendar")}
           >
-            Full Calendar →
+            All Events →
           </button>
         </div>
 
@@ -1113,7 +1124,7 @@ function HomePage({ sermons, navigate, settings }) {
           ))}
         </div>
         <div style={{ textAlign: "center", marginTop: 48 }}>
-          <button className="btn-primary" onClick={() => navigate("calendar")}>View Full Calendar →</button>
+          <button className="btn-primary" onClick={() => navigate("calendar")}>See Events →</button>
         </div>
       </section>
 
@@ -1265,290 +1276,6 @@ function HomePage({ sermons, navigate, settings }) {
 }
 
 // ——————————————————————————————————————————————————————————————————————————
-// CALENDAR PAGE
-// ——————————————————————————————————————————————————————————————————————————
-function CalendarPage({ navigate, settings }) {
-  const calId = settings?.calendarId || "";
-  const calSrc = calId
-    ? `https://calendar.google.com/calendar/embed?src=${encodeURIComponent(calId)}&ctz=America%2FNew_York&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&mode=MONTH&color=%2301A8D7`
-    : "";
-
-  return (
-    <div style={{ paddingTop: 72, minHeight: "100vh", background: "#F5F7FA" }}>
-      <div className="page-header">
-        <p className="section-tag">Events & Services</p>
-        <h1 style={{
-          fontFamily: "'Outfit', sans-serif", fontWeight: 900,
-          fontSize: "clamp(42px, 7vw, 76px)",
-          color: "white", lineHeight: 1.0, letterSpacing: "-2px",
-        }}>
-          Church Calendar
-        </h1>
-        <p style={{
-          fontFamily: "'Outfit', sans-serif",
-          color: "rgba(255,255,255,0.55)", fontSize: 18,
-          marginTop: 20, fontWeight: 300,
-        }}>
-          Stay connected with everything happening at 1AG
-        </p>
-      </div>
-
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "56px 40px" }} className="content-pad">
-        {/* Calendar embed */}
-        <div style={{
-          background: "white", borderRadius: 12,
-          overflow: "hidden",
-          boxShadow: "0 4px 24px rgba(0,0,0,0.07)",
-        }}>
-          <div style={{
-            background: DARK, padding: "16px 28px",
-            display: "flex", alignItems: "center", gap: 12,
-          }}>
-            <div style={{
-              width: 10, height: 10, borderRadius: "50%",
-              background: "#ff5f56", marginRight: 2
-            }} />
-            <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#ffbd2e" }} />
-            <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#27c93f" }} />
-            <span style={{ fontFamily: "'Outfit', sans-serif", color: "rgba(255,255,255,0.4)", fontSize: 13, marginLeft: 12 }}>
-              1AG Church — Google Calendar
-            </span>
-          </div>
-          {calSrc ? (
-            <iframe
-              src={calSrc}
-              title="1AG Church Calendar"
-              style={{ width: "100%", height: 620, border: "none", display: "block" }}
-            />
-          ) : (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 300, color: "#aaa", fontFamily: "'Outfit', sans-serif", fontSize: 15 }}>
-              Calendar coming soon.
-            </div>
-          )}
-        </div>
-
-        {/* Service times grid */}
-        <h3 style={{
-          fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: 26,
-          color: DARK, marginTop: 64, marginBottom: 32,
-        }}>Regular Service Times</h3>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 20 }} className="grid-2">
-          {[
-            {
-              day: "Sunday Morning",
-              time: settings.sundayTime,
-              label: "Sunday Service",
-              accent: BLUE,
-              note: "Main worship service for all ages",
-            },
-            {
-              day: "Sunday Night",
-              time: settings.youthTime,
-              label: "Youth Group",
-              accent: DARK,
-              note: "Middle & high school students",
-            },
-          ].map(s => (
-            <div key={s.day} style={{
-              background: "white",
-              borderRadius: 12,
-              padding: "36px 32px",
-              boxShadow: "0 2px 16px rgba(0,0,0,0.05)",
-              border: "1px solid #eef0f3",
-              display: "flex",
-              flexDirection: "column",
-              gap: 6,
-              position: "relative",
-              overflow: "hidden",
-            }}>
-              {/* Left accent bar */}
-              <div style={{
-                position: "absolute", left: 0, top: 0, bottom: 0,
-                width: 5, background: s.accent, borderRadius: "12px 0 0 12px",
-              }} />
-              <p style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: 11, fontWeight: 700,
-                color: s.accent,
-                letterSpacing: "2.5px", textTransform: "uppercase",
-                marginBottom: 4,
-              }}>
-                {s.day}
-              </p>
-              <h4 style={{
-                fontFamily: "'Outfit', sans-serif", fontWeight: 900,
-                fontSize: 32, color: DARK, lineHeight: 1, letterSpacing: "-0.5px",
-              }}>
-                {s.time}
-              </h4>
-              <p style={{
-                fontFamily: "'Outfit', sans-serif", fontWeight: 700,
-                fontSize: 16, color: DARK, marginTop: 6,
-              }}>
-                {s.label}
-              </p>
-              <p style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: 13, color: "#94a3b8",
-              }}>
-                {s.note}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Location */}
-        <div style={{
-          background: DARK, borderRadius: 12,
-          padding: "48px",
-          display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40,
-          alignItems: "center",
-          marginTop: 40,
-        }} className="grid-2">
-          <div>
-            <p className="section-tag" style={{ color: BLUE }}>Find Us</p>
-            <h3 style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: 28, color: "white", marginBottom: 16 }}>
-              Our Location
-            </h3>
-            <p style={{ fontFamily: "'Outfit', sans-serif", color: "rgba(255,255,255,0.55)", fontSize: 16, lineHeight: 1.9 }}>
-              {settings.address}
-            </p>
-            <p style={{ fontFamily: "'Outfit', sans-serif", color: "rgba(255,255,255,0.55)", fontSize: 15, lineHeight: 1.9, marginTop: 16 }}>
-              📞 {settings.phone}<br />
-              ✉️ {settings.email}
-            </p>
-          </div>
-          <div style={{
-            borderRadius: 12, overflow: "hidden",
-            boxShadow: "0 4px 24px rgba(0,0,0,0.2)",
-          }}>
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3095.6771291008554!2d-90.33796688826455!3d39.11382033378675!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x87df12ffb740dad1%3A0xbfa092e2adfa7fa5!2s500%20Cross%20Ave%2C%20Jerseyville%2C%20IL%2062052!5e0!3m2!1sen!2sus!4v1771091300087!5m2!1sen!2sus"
-              width="100%"
-              height="340"
-              style={{ border: 0, display: "block" }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              title="1AG Church Location"
-            />
-          </div>
-        </div>
-      </div>
-
-      <Footer navigate={navigate} settings={settings} />
-    </div>
-  );
-}
-
-// ——————————————————————————————————————————————————————————————————————————
-// LEAD WELL (MEN'S BIBLE FELLOWSHIP) PAGE
-// ——————————————————————————————————————————————————————————————————————————
-const LEAD_WELL_REGISTER_URL = "https://1ag.churchcenter.com/registrations/events/3901087/reservations/new";
-const LEAD_WELL_WEEKS = [
-  { date: "January 13", topic: "Lead Yourself" },
-  { date: "January 20", topic: "Lead by Serving" },
-  { date: "January 27", topic: "Lead Your Home" },
-  { date: "February 3", topic: "Lead with Courage" },
-  { date: "February 10", topic: "Lead People Well" },
-  { date: "February 17", topic: "Lead for Something Bigger" },
-];
-
-function LeadWellPage({ navigate, settings }) {
-  const h2 = { fontFamily: "'Outfit', sans-serif", fontWeight: 900, fontSize: "clamp(26px, 4vw, 38px)", color: DARK, lineHeight: 1.1, letterSpacing: "-0.5px", marginBottom: 18 };
-  const body = { fontFamily: "'Outfit', sans-serif", color: "#4a5563", fontSize: 17, lineHeight: 1.8, marginBottom: 16 };
-  const card = { background: "white", borderRadius: 12, padding: "32px 32px", boxShadow: "0 4px 24px rgba(0,0,0,0.06)" };
-  const registerBtn = (
-    <a href={LEAD_WELL_REGISTER_URL} target="_blank" rel="noreferrer" className="btn-primary" style={{ textDecoration: "none", display: "inline-block" }}>
-      Register Free →
-    </a>
-  );
-
-  return (
-    <div style={{ paddingTop: 72, minHeight: "100vh", background: "#F5F7FA" }}>
-      <div className="page-header">
-        <p className="section-tag">Men's Bible Fellowship</p>
-        <h1 style={{
-          fontFamily: "'Outfit', sans-serif", fontWeight: 900,
-          fontSize: "clamp(42px, 7vw, 76px)",
-          color: "white", lineHeight: 1.0, letterSpacing: "-2px",
-        }}>
-          Lead Well
-        </h1>
-        <p style={{
-          fontFamily: "'Outfit', sans-serif",
-          color: "rgba(255,255,255,0.55)", fontSize: 18,
-          marginTop: 20, fontWeight: 300,
-        }}>
-          Six weeks in biblical leadership · Wednesdays, January 13 – February 17, 2027
-        </p>
-      </div>
-
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "56px 40px" }} className="content-pad">
-        <div style={{ ...card, marginBottom: 32 }}>
-          <h2 style={h2}>A Bible study for every man with influence</h2>
-          <p style={body}>
-            Every man leads someone, whether at home, at work, with friends or in the community. Lead Well is a
-            six-week study of what the Bible says about using that influence well: following Jesus first, serving
-            the people around you, and living with purpose. No leadership title is needed.
-          </p>
-          <p style={body}>
-            Men's Bible Fellowship is open to every man in the Jersey County area and beyond. Some have read the
-            Bible for years, some are coming back to faith, and some are just curious. All are welcome, and you
-            don't need to be part of 1AG Church to join.
-          </p>
-          <div style={{ marginTop: 24 }}>{registerBtn}</div>
-        </div>
-
-        <div className="grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginBottom: 32 }}>
-          <div style={card}>
-            <p className="section-tag">When</p>
-            <p style={body}><strong>Wednesdays, January 13 to February 17, 2027</strong></p>
-            <p style={body}>Doors open at 6:00 p.m. Central for food and conversation. The Bible study runs from 6:30 to 8:00 p.m.</p>
-            <p style={body}>Pizza and wings on the first night, January 13. Everything is free, food included.</p>
-          </div>
-          <div style={card}>
-            <p className="section-tag">Where</p>
-            <p style={body}><strong>In person:</strong> {settings.address}</p>
-            <p style={body}><strong>Online:</strong> join the Bible study on Google Meet at 6:30 p.m. Central.</p>
-            <p style={body}>Questions? Call {settings.phone} or email {settings.email}.</p>
-          </div>
-        </div>
-
-        <div style={{ ...card, marginBottom: 32 }}>
-          <h2 style={h2}>What a night looks like</h2>
-          <p style={body}><strong>Time in the Bible.</strong> Clear teaching that connects Scripture to everyday life.</p>
-          <p style={body}><strong>Honest conversation.</strong> Ask questions, share, or just listen until you're comfortable.</p>
-          <p style={body}><strong>A practical next step.</strong> One thing to put into practice during the week.</p>
-          <p style={body}><strong>Time with other men.</strong> Get to know each other and grow in faith together.</p>
-        </div>
-
-        <div style={{ ...card, marginBottom: 32 }}>
-          <h2 style={h2}>The six weeks</h2>
-          {LEAD_WELL_WEEKS.map((w, i) => (
-            <div key={w.date} style={{ display: "flex", gap: 20, padding: "14px 0", borderTop: i ? "1px solid #eef0f3" : "none" }}>
-              <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, color: BLUE, minWidth: 120 }}>{w.date}</span>
-              <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: DARK }}>{w.topic}</span>
-            </div>
-          ))}
-        </div>
-
-        <div style={{ ...card, textAlign: "center" }}>
-          <h2 style={h2}>Save your seat</h2>
-          <p style={body}>Come on your own or bring a friend. Registering helps us plan food and space.</p>
-          <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-            {registerBtn}
-            <button className="btn-primary" style={{ background: DARK }} onClick={() => navigate("visit")}>Plan Your Visit</button>
-          </div>
-        </div>
-      </div>
-
-      <Footer navigate={navigate} settings={settings} />
-    </div>
-  );
-}
-
-// ——————————————————————————————————————————————————————————————————————————
 // PLAN YOUR VISIT PAGE
 // ——————————————————————————————————————————————————————————————————————————
 function PlanVisitPage({ navigate, settings }) {
@@ -1664,6 +1391,8 @@ function PlanVisitPage({ navigate, settings }) {
         </div>
       </div>
 
+      <VisitActionBar settings={settings} />
+
       {/* ——— WHAT TO EXPECT STEPS ——— */}
       <section style={{ padding: "88px 40px", background: "white" }} className="content-pad">
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
@@ -1754,7 +1483,7 @@ function PlanVisitPage({ navigate, settings }) {
             </div>
             <div style={{ display: "flex", gap: 14, marginTop: 36, flexWrap: "wrap" }}>
               <button className="btn-primary" onClick={() => navigate("calendar")}>
-                View Events Calendar
+                See Events
               </button>
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`}
@@ -3377,10 +3106,12 @@ function AdminDashboard({ sermons, setSermons, staff, setStaff, settings, setSet
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // ROOT APP
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const VALID_PAGES = ["home", "about", "sermons", "calendar", "visit", "leadwell", "admin"];
+const VALID_PAGES = ["home", "about", "sermons", "calendar", "visit", "leadwell", "christmas-eve", "watch", "kids", "youth", "outreach", "serve", "admin"];
+const PAGE_ALIASES = { events: "calendar", christmas: "christmas-eve", "watch-live": "watch", live: "watch", volunteer: "serve" };
 const pageFromHash = () => {
   const raw = window.location.hash.replace("#", "") || "home";
-  return VALID_PAGES.includes(raw) ? raw : "home";
+  const page = PAGE_ALIASES[raw] || raw;
+  return VALID_PAGES.includes(page) ? page : "home";
 };
 
 export default function App() {
@@ -3468,9 +3199,15 @@ export default function App() {
       {page === "home" && <HomePage sermons={sermons} navigate={navigate} settings={settings} />}
       {page === "about" && <AboutPage staff={staff} navigate={navigate} settings={settings} />}
       {page === "sermons" && <SermonsPage sermons={sermons} navigate={navigate} settings={settings} />}
-      {page === "calendar" && <CalendarPage navigate={navigate} settings={settings} />}
+      {page === "calendar" && <EventsPage navigate={navigate} settings={settings} Footer={Footer} />}
       {page === "visit" && <PlanVisitPage navigate={navigate} settings={settings} />}
-      {page === "leadwell" && <LeadWellPage navigate={navigate} settings={settings} />}
+      {page === "leadwell" && <LeadWellPage navigate={navigate} settings={settings} Footer={Footer} />}
+      {page === "christmas-eve" && <ChristmasEvePage navigate={navigate} settings={settings} Footer={Footer} />}
+      {page === "watch" && <WatchLivePage navigate={navigate} settings={settings} Footer={Footer} />}
+      {page === "kids" && <KidsPage navigate={navigate} settings={settings} Footer={Footer} />}
+      {page === "youth" && <YouthPage navigate={navigate} settings={settings} Footer={Footer} />}
+      {page === "outreach" && <OutreachPage navigate={navigate} settings={settings} Footer={Footer} />}
+      {page === "serve" && <ServePage navigate={navigate} settings={settings} Footer={Footer} />}
       {page === "admin" && (
         isAdmin
           ? <AdminDashboard sermons={sermons} setSermons={setSermons} staff={staff} setStaff={setStaff} settings={settings} setSettings={setSettings} onLogout={handleLogout} />

@@ -114,3 +114,43 @@ test('blocked tag initialization fails safely without intercepting the direction
   assert.equal(tracker.track({ isTrusted: true }), false);
   assert.equal(tracker.trackWatchLive({ isTrusted: true }), false);
 });
+
+test('ad landing pages load the tag so their clicks can count', () => {
+  for (const hash of ['#leadwell', '#christmas-eve', '#watch', '#calendar', '#kids', '#youth', '#outreach', '#serve']) {
+    const f = fixture('1ag.tv', hash);
+    assert.equal(f.tracker.initialize(), true);
+    assert.equal(f.conversions().length, 0);
+    const config = f.events().find(a => a[0] === 'config')[2];
+    assert.equal(config.page_location, `https://1ag.tv/?gclid=example${hash}`);
+  }
+});
+
+test('a Lead Well registration click counts once, only where the button lives', () => {
+  const f = fixture('1ag.tv', '#leadwell');
+  assert.equal(f.tracker.trackLeadWellRegister({ isTrusted: false }), false);
+  assert.equal(f.tracker.trackLeadWellRegister({ isTrusted: true }), true);
+  assert.equal(f.tracker.trackLeadWellRegister({ isTrusted: true }), false);
+  assert.deepEqual(f.conversions().map(a => a[2].send_to), ['AW-10877264762/ZA_YCNS_ss8dEPrG18Io']);
+  for (const [host, hash] of [['1ag.tv', '#youth'], ['1ag.tv', ''], ['deploy-preview-1--1ag-website.netlify.app', '#leadwell']]) {
+    const g = fixture(host, hash);
+    assert.equal(g.tracker.trackLeadWellRegister({ isTrusted: true }), false);
+    assert.equal(g.conversions().length, 0);
+  }
+});
+
+test('form, volunteer and call clicks each send their own label', () => {
+  const v = fixture('1ag.tv', '#visit');
+  assert.equal(v.tracker.trackVisitForm({ isTrusted: true }), true);
+  assert.equal(v.tracker.trackCall({ isTrusted: true }), true);
+  assert.equal(v.tracker.trackVolunteer({ isTrusted: true }), false);
+  assert.deepEqual(v.conversions().map(a => a[2].send_to), ['AW-10877264762/TkbTCIH8vM8dEPrG18Io', 'AW-10877264762/112ACJmptc8dEPrG18Io']);
+  const s = fixture('1ag.tv', '#serve');
+  assert.equal(s.tracker.trackVolunteer({ isTrusted: true }), true);
+  assert.equal(s.conversions()[0][2].send_to, 'AW-10877264762/xRG-CICotc8dEPrG18Io');
+});
+
+test('directions clicks count on the Christmas Eve page', () => {
+  const f = fixture('1ag.tv', '#christmas-eve');
+  assert.equal(f.tracker.track({ isTrusted: true }), true);
+  assert.equal(f.conversions()[0][2].send_to, 'AW-10877264762/2_IeCLi-1rADEPrG18Io');
+});
