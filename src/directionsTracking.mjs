@@ -1,27 +1,48 @@
-// Reuse the account's manual conversion actions for two clicks only:
-// a directions request on the visit page, and a Watch Live click on the home
-// or visit page. Never send a conversion on a page load or build a remarketing audience.
+// Ad conversion tracking for 1ag.tv.
+// Only real clicks on specific buttons count as conversions (directions, Watch
+// Live, Lead Well registration, the plan-a-visit and serve sign-up forms, and
+// tapping to call). Nothing is sent on a page load, and no remarketing
+// audience is built.
 const GOOGLE_TAG_ID = 'AW-10877264762';
 // The church's separate paid Google Ads account (844-075-4697), used for the
 // Christmas display banners. It gets the same base tag settings and no
 // conversions of its own.
 const PAID_ADS_TAG_ID = 'AW-18637402709';
-const DIRECTIONS_CONVERSION = `${GOOGLE_TAG_ID}/2_IeCLi-1rADEPrG18Io`;
-const WATCH_LIVE_CONVERSION = `${GOOGLE_TAG_ID}/l5lLCKm_9sgdEPrG18Io`;
 const PUBLIC_HOSTS = ['1ag.tv', 'www.1ag.tv'];
-// Pages where the tag may load. Hash routes: '' and '#home' are the home page.
-const MEASURED_PAGES = { '': '', '#home': '', '#visit': '#visit' };
+
+// Pages where the tag may load (the public pages that ads link to).
+// Hash routes: '' and '#home' are the home page. Staff pages and sermons are left out.
+const MEASURED_PAGES = {
+  '': '', '#home': '', '#visit': '#visit', '#leadwell': '#leadwell',
+  '#christmas-eve': '#christmas-eve', '#watch': '#watch', '#calendar': '#calendar',
+  '#events': '#calendar', '#kids': '#kids', '#youth': '#youth',
+  '#outreach': '#outreach', '#serve': '#serve',
+};
+
+// Each conversion action, and the pages its button lives on (null = any measured page).
+const CONVERSIONS = {
+  directions: {
+    sendTo: `${GOOGLE_TAG_ID}/2_IeCLi-1rADEPrG18Io`,
+    pages: ['#visit', '#christmas-eve', '#leadwell', '#kids', '#youth'],
+  },
+  watchLive: { sendTo: `${GOOGLE_TAG_ID}/l5lLCKm_9sgdEPrG18Io`, pages: null },
+  leadWellRegister: {
+    sendTo: `${GOOGLE_TAG_ID}/ZA_YCNS_ss8dEPrG18Io`,
+    pages: ['#leadwell', '#calendar', '#events'],
+  },
+  visitForm: { sendTo: `${GOOGLE_TAG_ID}/TkbTCIH8vM8dEPrG18Io`, pages: ['#visit', '#kids'] },
+  volunteer: { sendTo: `${GOOGLE_TAG_ID}/xRG-CICotc8dEPrG18Io`, pages: ['#serve', '#outreach', '#kids'] },
+  call: { sendTo: `${GOOGLE_TAG_ID}/112ACJmptc8dEPrG18Io`, pages: null },
+};
 
 export function createDirectionsTracker(win, doc) {
   let initialized = false;
-  let reported = false;
-  let watchReported = false;
+  const reported = new Set();
 
   const onPublicHost = () => PUBLIC_HOSTS.includes(win.location.hostname);
   const currentPage = () => win.location.hash || '';
   const canMeasure = () =>
     onPublicHost() && Object.prototype.hasOwnProperty.call(MEASURED_PAGES, currentPage());
-  const onVisitPage = () => onPublicHost() && currentPage() === '#visit';
 
   function initialize() {
     if (!canMeasure()) return false;
@@ -55,47 +76,47 @@ export function createDirectionsTracker(win, doc) {
       initialized = true;
       return true;
     } catch {
-      // Measurement must never prevent visitors from opening directions.
+      // Measurement must never get in the way of the button the visitor clicked.
       return false;
     }
   }
 
-  function track(event) {
-    if (!event?.isTrusted || event.defaultPrevented || reported || !onVisitPage() || !initialize()) return false;
+  // Links open normally (often in a new tab); the click is never delayed or
+  // intercepted, and each conversion counts at most once per page lifetime.
+  function fire(key, event) {
+    const conversion = CONVERSIONS[key];
+    if (!event?.isTrusted || event.defaultPrevented || reported.has(key)) return false;
+    if (conversion.pages && !(onPublicHost() && conversion.pages.includes(currentPage()))) return false;
+    if (!initialize()) return false;
     try {
       win.gtag('event', 'conversion', {
-        send_to: DIRECTIONS_CONVERSION,
+        send_to: conversion.sendTo,
         allow_ad_personalization_signals: false,
         restricted_data_processing: true,
       });
-      reported = true;
+      reported.add(key);
       return true;
     } catch {
       return false;
     }
   }
 
-  // Watch Live opens the online service in a new tab, so the click is never
-  // delayed or intercepted; at most one conversion per page lifetime.
-  function trackWatchLive(event) {
-    if (!event?.isTrusted || event.defaultPrevented || watchReported || !initialize()) return false;
-    try {
-      win.gtag('event', 'conversion', {
-        send_to: WATCH_LIVE_CONVERSION,
-        allow_ad_personalization_signals: false,
-        restricted_data_processing: true,
-      });
-      watchReported = true;
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  return { initialize, track, trackWatchLive };
+  return {
+    initialize,
+    track: (event) => fire('directions', event),
+    trackWatchLive: (event) => fire('watchLive', event),
+    trackLeadWellRegister: (event) => fire('leadWellRegister', event),
+    trackVisitForm: (event) => fire('visitForm', event),
+    trackVolunteer: (event) => fire('volunteer', event),
+    trackCall: (event) => fire('call', event),
+  };
 }
 
 const tracker = typeof window === 'undefined' ? null : createDirectionsTracker(window, document);
 export const initializeDirectionsTracking = () => tracker?.initialize();
 export const trackVisitDirections = (event) => tracker?.track(event);
 export const trackWatchLive = (event) => tracker?.trackWatchLive(event);
+export const trackLeadWellRegister = (event) => tracker?.trackLeadWellRegister(event);
+export const trackVisitForm = (event) => tracker?.trackVisitForm(event);
+export const trackVolunteer = (event) => tracker?.trackVolunteer(event);
+export const trackCall = (event) => tracker?.trackCall(event);
