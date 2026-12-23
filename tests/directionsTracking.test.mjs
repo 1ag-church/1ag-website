@@ -154,3 +154,17 @@ test('directions clicks count on the Christmas Eve page', () => {
   assert.equal(f.tracker.track({ isTrusted: true }), true);
   assert.equal(f.conversions()[0][2].send_to, 'AW-10877264762/2_IeCLi-1rADEPrG18Io');
 });
+
+test('the prayer page counts calls and Watch Live, whichever topic is open', () => {
+  for (const hash of ['', '#strength', '#admin']) {
+    const f = fixture('1ag.tv', hash);
+    f.win.location.pathname = '/prayer/';
+    assert.equal(f.tracker.initialize(), true);
+    const config = f.events().find(a => a[0] === 'config')[2];
+    assert.equal(config.page_location, 'https://1ag.tv/prayer/?gclid=example');
+    assert.equal(f.tracker.trackCall({ isTrusted: true }), true);
+    assert.equal(f.tracker.trackWatchLive({ isTrusted: true }), true);
+    assert.equal(f.tracker.track({ isTrusted: true }), false);
+    assert.equal(f.conversions().length, 2);
+  }
+});
