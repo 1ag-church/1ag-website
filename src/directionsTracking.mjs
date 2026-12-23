@@ -17,6 +17,7 @@ const MEASURED_PAGES = {
   '#christmas-eve': '#christmas-eve', '#watch': '#watch', '#calendar': '#calendar',
   '#events': '#calendar', '#kids': '#kids', '#youth': '#youth',
   '#outreach': '#outreach', '#serve': '#serve',
+  '/prayer': 'prayer/',
 };
 
 // Each conversion action, and the pages its button lives on (null = any measured page).
@@ -40,7 +41,9 @@ export function createDirectionsTracker(win, doc) {
   const reported = new Set();
 
   const onPublicHost = () => PUBLIC_HOSTS.includes(win.location.hostname);
-  const currentPage = () => win.location.hash || '';
+  // The prayer page has its own address; its #topic links are not hash routes.
+  const currentPage = () =>
+    /^\/prayer(\/(index\.html)?)?$/.test(win.location.pathname || '') ? '/prayer' : win.location.hash || '';
   const canMeasure = () =>
     onPublicHost() && Object.prototype.hasOwnProperty.call(MEASURED_PAGES, currentPage());
 
