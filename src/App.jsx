@@ -4,6 +4,7 @@ import { uploadStaffPhoto, supabase } from './supabase';
 import { verifyWebsiteAdmin } from './staffAccess';
 import { initializeDirectionsTracking, trackVisitDirections, trackWatchLive } from './directionsTracking.mjs';
 import { EventsPage, ChristmasEvePage, LeadWellPage, StartingPointPage, WatchLivePage, KidsPage, YouthPage, OutreachPage, ServePage, VisitActionBar } from './ministryPages.jsx';
+import { churchEventTime } from './eventTime.mjs';
 
 
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -632,21 +633,10 @@ function UpcomingEvents({ navigate, settings }) {
     }
   }, [settings?.calendarId, settings?.calendarKey]);
 
-  const fmt = (dateStr) => {
-    const d = new Date(dateStr);
-    return {
-      month: d.toLocaleString("en-US", { month: "short" }).toUpperCase(),
-      day: d.getDate(),
-      dow: d.toLocaleString("en-US", { weekday: "long" }),
-      time: d.toLocaleString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }),
-    };
-  };
-
   // Group events by month/day for visual separation
   const grouped = events.reduce((acc, ev) => {
     const startStr = ev.start?.dateTime || ev.start?.date || ev.start;
-    const d = new Date(startStr);
-    const key = d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const key = churchEventTime(startStr).monthYear;
     if (!acc[key]) acc[key] = [];
     acc[key].push({ ...ev, _startStr: startStr });
     return acc;
@@ -701,7 +691,7 @@ function UpcomingEvents({ navigate, settings }) {
                 {/* Event cards */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {monthEvents.map((ev, i) => {
-                    const f = fmt(ev._startStr || ev.start);
+                    const f = churchEventTime(ev._startStr || ev.start);
                     const isAllDay = !(ev.start?.dateTime || (typeof ev.start === "string" && ev.start.includes("T")));
                     return (
                       <div
