@@ -15,6 +15,8 @@ export const LEAD_WELL_REGISTER_URL = "https://1ag.churchcenter.com/registration
 // Church Center forms already wired into the church's follow-up automations.
 const CONNECT_FORM_URL = "https://1ag.churchcenter.com/people/forms/291131";
 const SIGN_UP_FORM_URL = "https://1ag.churchcenter.com/people/forms/321608";
+// Church Center's "Starting Point Sign-Up" form (name, email, phone, how many are coming).
+export const STARTING_POINT_FORM_URL = "https://1ag.churchcenter.com/people/forms/1034428";
 const MISSION_JERSEYVILLE_URL = "https://1ag.churchcenter.com/people/forms/933511";
 const JOCOTILLO_URL = "https://hopeforjocotillo.org";
 
@@ -45,6 +47,17 @@ export const BIG_EVENTS = [
     image: "leadwell-bible-mug",
     ends: "2027-02-18T00:00:00-06:00",
     cta: "Lead Well details",
+  },
+  {
+    id: "starting-point-2027-01",
+    page: "starting-point",
+    title: "Starting Point: our membership class",
+    when: "Sunday, January 31 · 11:30 AM – 1:00 PM",
+    where: "Multi-Purpose Room at 1AG in Jerseyville",
+    blurb: "Ready to make 1AG home? Start at Starting Point, our membership class.",
+    image: "meal",
+    ends: "2027-01-31T13:00:00-06:00",
+    cta: "Starting Point details",
   },
 ];
 
@@ -260,6 +273,9 @@ export function EventsPage({ navigate, settings, Footer, now = new Date() }) {
                     {e.page === "leadwell" && (
                       <LinkButton href={LEAD_WELL_REGISTER_URL} kind="outline" onClick={trackLeadWellRegister}>Register free</LinkButton>
                     )}
+                    {e.page === "starting-point" && (
+                      <LinkButton href={STARTING_POINT_FORM_URL} kind="outline">Sign up</LinkButton>
+                    )}
                   </div>
                 </div>
               </article>
@@ -452,6 +468,68 @@ export function LeadWellPage({ navigate, settings, Footer }) {
       <CtaBand image="leadwell-lamp" title="Save your seat"
         body={`Registering helps us plan food and space. Questions? Call ${settings.phone} or email ${settings.email}.`}>
         <a href={LEAD_WELL_REGISTER_URL} target="_blank" rel="noreferrer" onClick={trackLeadWellRegister} style={whiteBtn}>Register free</a>
+        <a href={directionsHref(settings.address)} target="_blank" rel="noreferrer" onClick={trackVisitDirections} style={whiteGhost}>Get directions</a>
+      </CtaBand>
+      <Footer navigate={navigate} settings={settings} />
+    </div>
+  );
+}
+
+// ─── STARTING POINT (membership class) ────────────────────────────────────
+// Add each new class date here; the page always shows the next one.
+const STARTING_POINT_TIME = "11:30 AM – 1:00 PM";
+const STARTING_POINT_CLASSES = [
+  { day: "January 31", ends: "2027-01-31T13:00:00-06:00" },
+  { day: "February 21", ends: "2027-02-21T13:00:00-06:00" },
+  { day: "April 18", ends: "2027-04-18T13:00:00-05:00" },
+  { day: "May 30", ends: "2027-05-30T13:00:00-05:00" },
+  { day: "June 27", ends: "2027-06-27T13:00:00-05:00" },
+  { day: "July 25", ends: "2027-07-25T13:00:00-05:00" },
+  { day: "August 29", ends: "2027-08-29T13:00:00-05:00" },
+  { day: "September 26", ends: "2027-09-26T13:00:00-05:00" },
+  { day: "October 31", ends: "2027-10-31T13:00:00-05:00" },
+];
+
+export function StartingPointPage({ navigate, settings, Footer, now = new Date() }) {
+  usePageTracking();
+  const [next, ...later] = STARTING_POINT_CLASSES.filter(c => new Date(c.ends) > now);
+  return (
+    <div style={{ paddingTop: 72, background: "white" }}>
+      <PhotoHero image="meal" tag="Our membership class" title="Starting Point"
+        sub="Ready to make 1AG home? Start at Starting Point, our membership class.">
+        <LinkButton href={STARTING_POINT_FORM_URL}>Sign up</LinkButton>
+        <CallButton settings={settings} />
+      </PhotoHero>
+      <FactStrip facts={[
+        { label: "Next class", value: next ? `Sunday, ${next.day}` : "Date coming soon" },
+        { label: "Time", value: next ? STARTING_POINT_TIME : `Call ${settings.phone}` },
+        { label: "Where", value: "Multi-Purpose Room at 1AG" },
+        { label: "Cost", value: "Free" },
+      ]} />
+
+      <Section tag="What we'll cover" title="Get to know 1AG, and find your place in it">
+        <CardGrid columns={2} items={[
+          { title: "What we believe", body: "What 1AG Church believes, and why it matters." },
+          { title: "Baptism", body: "What it means, and how to take that step." },
+          { title: "Your gifts", body: "How God has gifted you, and how to use those gifts." },
+          { title: "Getting involved", body: "How to get plugged into the life of the church." },
+        ]} />
+      </Section>
+
+      {later.length > 0 && (
+        <Section tag="Can't make this one?" title="Later classes" background="#F5F7FA"
+          intro={`All on Sundays, ${STARTING_POINT_TIME}, in the Multi-Purpose Room.`}>
+          <ul style={{ listStyle: "none", display: "flex", flexWrap: "wrap", gap: 12 }}>
+            {later.map(c => (
+              <li key={c.day} style={{ fontFamily: FONT, fontWeight: 700, fontSize: 16, color: DARK, background: "white", border: "1px solid #e3e6ea", borderRadius: 8, padding: "12px 18px" }}>{c.day}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <CtaBand image="greeter" title={next ? `See you Sunday, ${next.day}.` : "Save your seat"}
+        body={`Tell us how many are coming so we can plan for you. Would you rather sign up on paper? Stop by the Welcome Center. Questions? Call ${settings.phone}.`}>
+        <a href={STARTING_POINT_FORM_URL} target="_blank" rel="noreferrer" style={whiteBtn}>Sign up</a>
         <a href={directionsHref(settings.address)} target="_blank" rel="noreferrer" onClick={trackVisitDirections} style={whiteGhost}>Get directions</a>
       </CtaBand>
       <Footer navigate={navigate} settings={settings} />
