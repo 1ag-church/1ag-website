@@ -15,8 +15,8 @@ export const LEAD_WELL_REGISTER_URL = "https://1ag.churchcenter.com/registration
 // Church Center forms already wired into the church's follow-up automations.
 const CONNECT_FORM_URL = "https://1ag.churchcenter.com/people/forms/291131";
 const SIGN_UP_FORM_URL = "https://1ag.churchcenter.com/people/forms/321608";
-// Church Center's "Starting Point Sign-Up" form (name, email, phone, how many are coming).
-export const STARTING_POINT_FORM_URL = "https://1ag.churchcenter.com/people/forms/1034428";
+// Church Center registration for Starting Point. Its dates are set in Planning Center.
+export const STARTING_POINT_REGISTER_URL = "https://1ag.churchcenter.com/registrations/events/3163122/reservations/new";
 const MISSION_JERSEYVILLE_URL = "https://1ag.churchcenter.com/people/forms/933511";
 const JOCOTILLO_URL = "https://hopeforjocotillo.org";
 
@@ -274,7 +274,7 @@ export function EventsPage({ navigate, settings, Footer, now = new Date() }) {
                       <LinkButton href={LEAD_WELL_REGISTER_URL} kind="outline" onClick={trackLeadWellRegister}>Register free</LinkButton>
                     )}
                     {e.page === "starting-point" && (
-                      <LinkButton href={STARTING_POINT_FORM_URL} kind="outline">Sign up</LinkButton>
+                      <LinkButton href={STARTING_POINT_REGISTER_URL} kind="outline">Sign up</LinkButton>
                     )}
                   </div>
                 </div>
@@ -497,7 +497,7 @@ export function StartingPointPage({ navigate, settings, Footer, now = new Date()
     <div style={{ paddingTop: 72, background: "white" }}>
       <PhotoHero image="meal" tag="Our membership class" title="Starting Point"
         sub="Ready to make 1AG home? Start at Starting Point, our membership class.">
-        <LinkButton href={STARTING_POINT_FORM_URL}>Sign up</LinkButton>
+        <LinkButton href={STARTING_POINT_REGISTER_URL}>Sign up</LinkButton>
         <CallButton settings={settings} />
       </PhotoHero>
       <FactStrip facts={[
@@ -529,7 +529,7 @@ export function StartingPointPage({ navigate, settings, Footer, now = new Date()
 
       <CtaBand image="greeter" title={next ? `See you Sunday, ${next.day}.` : "Save your seat"}
         body={`Tell us how many are coming so we can plan for you. Would you rather sign up on paper? Stop by the Welcome Center. Questions? Call ${settings.phone}.`}>
-        <a href={STARTING_POINT_FORM_URL} target="_blank" rel="noreferrer" style={whiteBtn}>Sign up</a>
+        <a href={STARTING_POINT_REGISTER_URL} target="_blank" rel="noreferrer" style={whiteBtn}>Sign up</a>
         <a href={directionsHref(settings.address)} target="_blank" rel="noreferrer" onClick={trackVisitDirections} style={whiteGhost}>Get directions</a>
       </CtaBand>
       <Footer navigate={navigate} settings={settings} />
