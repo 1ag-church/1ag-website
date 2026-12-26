@@ -3,7 +3,7 @@ import './supabase'; // Initialize Supabase storage
 import { uploadStaffPhoto, supabase } from './supabase';
 import { verifyWebsiteAdmin } from './staffAccess';
 import { initializeDirectionsTracking, trackVisitDirections, trackWatchLive } from './directionsTracking.mjs';
-import { EventsPage, ChristmasEvePage, LeadWellPage, WatchLivePage, KidsPage, YouthPage, OutreachPage, ServePage, VisitActionBar } from './ministryPages.jsx';
+import { EventsPage, ChristmasEvePage, LeadWellPage, StartingPointPage, WatchLivePage, KidsPage, YouthPage, OutreachPage, ServePage, VisitActionBar } from './ministryPages.jsx';
 
 
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -526,7 +526,7 @@ function Footer({ navigate, settings }) {
             <p style={{ color: BLUE, fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: "2.5px", textTransform: "uppercase", marginBottom: 20 }}>
               Get Connected
             </p>
-            {[{ l: "NEXT Kids", h: "kids" }, { l: "Youth", h: "youth" }, { l: "Lead Well", h: "leadwell" }, { l: "Serve", h: "serve" }, { l: "Outreach", h: "outreach" }].map(i => (
+            {[{ l: "NEXT Kids", h: "kids" }, { l: "Youth", h: "youth" }, { l: "Lead Well", h: "leadwell" }, { l: "Starting Point", h: "starting-point" }, { l: "Serve", h: "serve" }, { l: "Outreach", h: "outreach" }].map(i => (
               <span key={i.h} className="footer-link" onClick={() => navigate(i.h)}>{i.l}</span>
             ))}
           </div>
@@ -3106,8 +3106,8 @@ function AdminDashboard({ sermons, setSermons, staff, setStaff, settings, setSet
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // ROOT APP
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const VALID_PAGES = ["home", "about", "sermons", "calendar", "visit", "leadwell", "christmas-eve", "watch", "kids", "youth", "outreach", "serve", "admin"];
-const PAGE_ALIASES = { events: "calendar", christmas: "christmas-eve", "watch-live": "watch", live: "watch", volunteer: "serve" };
+const VALID_PAGES = ["home", "about", "sermons", "calendar", "visit", "leadwell", "starting-point", "christmas-eve", "watch", "kids", "youth", "outreach", "serve", "admin"];
+const PAGE_ALIASES = { events: "calendar", christmas: "christmas-eve", "watch-live": "watch", live: "watch", volunteer: "serve", startingpoint: "starting-point", membership: "starting-point" };
 const pageFromHash = () => {
   const raw = window.location.hash.replace("#", "") || "home";
   const page = PAGE_ALIASES[raw] || raw;
@@ -3202,6 +3202,7 @@ export default function App() {
       {page === "calendar" && <EventsPage navigate={navigate} settings={settings} Footer={Footer} />}
       {page === "visit" && <PlanVisitPage navigate={navigate} settings={settings} />}
       {page === "leadwell" && <LeadWellPage navigate={navigate} settings={settings} Footer={Footer} />}
+      {page === "starting-point" && <StartingPointPage navigate={navigate} settings={settings} Footer={Footer} />}
       {page === "christmas-eve" && <ChristmasEvePage navigate={navigate} settings={settings} Footer={Footer} />}
       {page === "watch" && <WatchLivePage navigate={navigate} settings={settings} Footer={Footer} />}
       {page === "kids" && <KidsPage navigate={navigate} settings={settings} Footer={Footer} />}

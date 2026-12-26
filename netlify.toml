@@ -8,6 +8,12 @@
   status = 302
   force = true
 
+[[redirects]]
+  from = "/startingpoint"
+  to = "/#starting-point"
+  status = 302
+  force = true
+
 # Retire the legacy PastoralOS API without forwarding requests to the live workspace.
 [[redirects]]
   from = "/pastoralos/api"
