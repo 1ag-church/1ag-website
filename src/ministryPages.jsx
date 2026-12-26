@@ -38,6 +38,17 @@ export const BIG_EVENTS = [
     cta: "Christmas Eve details",
   },
   {
+    id: "called-out-2027-01",
+    page: "visit",
+    title: "Called Out: a new sermon series",
+    when: "Sunday, January 3 · 10:00 AM",
+    where: "In person in Jerseyville and live online",
+    blurb: "God didn’t just rescue His people. He carried them to Himself and gave them a purpose. Start the new year with Part 1, “Out of Egypt, Into a Purpose,” from Exodus 19:1–6.",
+    image: "called-out",
+    ends: "2027-01-04T00:00:00-06:00",
+    cta: "Plan your visit",
+  },
+  {
     id: "lead-well-2027",
     page: "leadwell",
     title: "Lead Well: Men's Bible Fellowship",
