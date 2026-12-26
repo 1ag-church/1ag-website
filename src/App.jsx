@@ -22,7 +22,7 @@ const DEFAULT_SETTINGS = {
   phone: "618.498.9597",
   email: "info@1ag.tv",
   sundayTime: "10:00 AM",
-  youthTime: "5:00 PM",
+  youthTime: "6:00 PM",
   givingUrl: "https://give.tithe.ly/?formId=da3a50fa-4392-4b56-8970-a97759f2e4e4",
   watchLiveUrl: "https://1agchurch.online.church",
   calendarId: import.meta.env.VITE_GOOGLE_CALENDAR_ID || "info@1ag.tv",
@@ -590,9 +590,9 @@ const _buildSampleEvents = () => {
   };
   const weekly = [
     { id: 1, summary: "Sunday Morning Service", start: fmt(nextSun, 10, 0), location: "500 Cross Ave, Jerseyville" },
-    { id: 2, summary: "Youth Group", start: fmt(nextSun, 17, 0), location: "500 Cross Ave, Jerseyville" },
+    { id: 2, summary: "Youth Group", start: fmt(nextSun, 18, 0), location: "500 Cross Ave, Jerseyville" },
     { id: 4, summary: "Sunday Morning Service", start: fmt(sun2, 10, 0), location: "500 Cross Ave, Jerseyville" },
-    { id: 5, summary: "Youth Group", start: fmt(sun2, 17, 0), location: "500 Cross Ave, Jerseyville" },
+    { id: 5, summary: "Youth Group", start: fmt(sun2, 18, 0), location: "500 Cross Ave, Jerseyville" },
   ];
   const upcoming = SPECIAL_EVENTS.filter(e => new Date(e.end) > now);
   return [...upcoming, ...weekly].sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 6);
