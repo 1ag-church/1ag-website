@@ -41,7 +41,7 @@ export const BIG_EVENTS = [
     title: "Lead Well: Men's Bible Fellowship",
     when: "Wednesdays, January 13 – February 17 · 6:30 PM",
     where: "In person in Jerseyville or online on Google Meet",
-    blurb: "A free six-week Bible study for every man with influence: at home, at work, with friends. Food included.",
+    blurb: "A free six-week Bible study for every man with influence: at home, at work, with friends. Food included. Coach Adam Hickson is our guest on January 13.",
     image: "leadwell-bible-mug",
     ends: "2027-02-18T00:00:00-06:00",
     cta: "Lead Well details",
@@ -349,7 +349,7 @@ export function ChristmasEvePage({ navigate, settings, Footer }) {
 
 // ─── LEAD WELL ────────────────────────────────────────────────────────────
 const LEAD_WELL_WEEKS = [
-  { date: "Jan 13", topic: "Lead Yourself" },
+  { date: "Jan 13", topic: "Lead Yourself, with guest Coach Adam Hickson" },
   { date: "Jan 20", topic: "Lead by Serving" },
   { date: "Jan 27", topic: "Lead Your Home" },
   { date: "Feb 3", topic: "Lead with Courage" },
@@ -366,19 +366,23 @@ export function LeadWellPage({ navigate, settings, Footer }) {
   const ways = [
     {
       image: "leadwell-coffee", tag: "In person", title: "At 1AG in Jerseyville",
-      points: ["Doors open at 6:00 PM for food and conversation", "Bible study 6:30–8:00 PM", "Pizza and wings on the first night, Jan 13", settings.address],
+      points: ["Doors open at 6:00 PM for food and conversation", "Bible study 6:30–8:00 PM", "Pizza, wings and guest speaker Coach Adam Hickson on the first night, Jan 13", settings.address],
       cta: "Register to attend in person",
     },
     {
       image: "leadwell-online", tag: "Online", title: "On Google Meet, from anywhere",
-      points: ["Join the same study live at 6:30 PM Central", "The Google Meet link is on the sign-up page", "Works on a phone, tablet or computer", "Register so we know to expect you"],
+      points: ["Join the same study live at 6:30 PM Central", "Hear Coach Adam Hickson on the first night, Jan 13", "The Google Meet link is on the sign-up page", "Works on a phone, tablet or computer", "Register so we know to expect you"],
       cta: "Register to join online",
     },
   ];
   return (
     <div style={{ paddingTop: 72, background: "white" }}>
       <PhotoHero image="leadwell-bible-dark" tag="Men's Bible Fellowship" title="Lead Well"
-        sub="A free six-week Bible study for every man with influence: at home, at work, with friends. No leadership title needed." tall>
+        sub={<>
+          A free six-week Bible study for every man with influence: at home, at work, with friends. No leadership title needed.
+          {/* First-night guest: take this out after January 13 */}
+          <span style={{ display: "block", marginTop: 14 }}>Our first-night guest on January 13 is Adam Hickson, head football coach at Jersey Community High School, talking about leadership culture. In his first season, he led the team to its first playoff win since 2012.</span>
+        </>} tall>
         <RegisterButton />
         <a href="#leadwell-ways" style={btnStyles.ghost}>In person or online?</a>
       </PhotoHero>
